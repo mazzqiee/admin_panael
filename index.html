@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Game Karyaku</title>
+<style>
+:root{--bg:#0f1017;--card:#1a1c27;--line:#2c2f40;--text:#eef0f7;--muted:#9aa0b8;--accent:#7c5cff;--on:#fff;color-scheme:dark}
+:root[data-mode=light]{--bg:#f6f7fb;--card:#fff;--line:#e1e4ee;--text:#181a25;--muted:#5d637a;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;transition:background .2s,color .2s}
+header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px max(16px,calc(50% - 600px));background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+h1{margin:0 auto 0 0;font-size:20px;letter-spacing:-.02em}
+h1::before{content:"▶";display:inline-grid;place-items:center;width:30px;height:30px;margin-right:10px;border-radius:9px;background:var(--accent);color:var(--on);font-size:12px;vertical-align:2px}
+main{max-width:1232px;margin:auto;padding:20px 16px 48px}
+input,select,button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 14px}
+button,select{cursor:pointer}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.swatches{display:flex;gap:8px;align-items:center}
+.swatches button{width:24px;height:24px;padding:0;border-radius:50%;border:0;background:var(--c)}
+.swatches button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c)}
+input[type=color]{width:32px;height:32px;padding:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+#q{flex:1;min-width:200px}
+#status{color:var(--muted)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px 16px}
+.item{padding:0 0 12px;overflow:hidden;text-align:left;border-radius:14px;transition:transform .15s,border-color .15s}
+.item:hover{transform:translateY(-3px)}
+.item img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.item b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:10px 12px 2px;min-height:3em}
+.item small{display:block;margin:0 12px;color:var(--muted)}
+.skeleton{aspect-ratio:5/4;border-radius:14px;background:var(--card);animation:pulse 1.2s infinite alternate}
+@keyframes pulse{to{opacity:.45}}
+#watch{margin-bottom:28px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;scroll-margin-top:80px}
+.watch-head{display:flex;gap:12px;align-items:start;justify-content:space-between}
+h2{margin:0 0 12px;font-size:18px}
+iframe{display:block;width:100%;aspect-ratio:16/9;max-height:70vh;border:0;border-radius:10px;background:#000}
+#eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;max-height:180px;overflow:auto;padding:4px}
+#eps .on{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+a{color:var(--text);text-decoration-color:var(--accent)}
+@media(max-width:520px){h1{width:100%}#grid{grid-template-columns:1fr 1fr;gap:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#hero{position:relative;display:flex;align-items:flex-end;min-height:340px;margin-bottom:24px;padding:28px;border-radius:22px;overflow:hidden;background:#111 center/cover;color:#fff;isolation:isolate}
+#hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#000d,#0004),linear-gradient(0deg,color-mix(in srgb,var(--accent) 45%,transparent),transparent 70%)}
+#hero h2{max-width:560px;margin:0 0 6px;font-size:clamp(24px,4vw,40px);line-height:1.15}
+#hero button{margin:12px 8px 0 0}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+.chips{display:flex;gap:8px;margin-bottom:12px}
+.chips button{border-radius:99px}
+.chips [aria-pressed=true]{background:var(--text);color:var(--bg)}
+.card{position:relative}
+.card .item{width:100%;height:100%}
+.card:hover .item{border-color:var(--accent);box-shadow:0 12px 28px color-mix(in srgb,var(--accent) 30%,transparent)}
+.fav{position:absolute;top:8px;right:8px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#000a;color:#fff}
+.fav[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.item small.seen{color:var(--text);font-weight:600}
+#eps .seen:not(.on){border-color:var(--accent);opacity:.65}
+.nav{display:flex;gap:8px;margin:12px 0}
+button:disabled{opacity:.4;cursor:default}
+button:active{transform:scale(.96)}
+#toast{position:fixed;bottom:20px;left:50%;translate:-50% 0;padding:10px 18px;border-radius:99px;background:var(--text);color:var(--bg);opacity:0;pointer-events:none;transition:opacity .2s;z-index:3}
+#toast.show{opacity:1}
+h1{font-family:Unbounded,system-ui,sans-serif;font-size:18px;cursor:pointer}
+h1::before{transition:transform .35s cubic-bezier(.34,1.8,.5,1),box-shadow .35s}
+h1:hover::before{transform:rotate(-18deg) scale(1.12);box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 60%,transparent)}
+h2,.item b{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+#hero h2{font-weight:800;letter-spacing:-.02em}
+.item b{font-size:17px;line-height:1.3}
+button,select,.item small,#status{font-family:"Space Grotesk",system-ui,sans-serif}
+button{position:relative;overflow:hidden;transition:transform .12s,border-color .2s,background .2s}
+.fav{position:absolute}
+.ripple{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:currentColor;opacity:.35;pointer-events:none;animation:ripple .5s ease-out forwards}
+@keyframes ripple{to{transform:scale(14);opacity:0}}
+.thumb{display:block;position:relative;overflow:hidden}
+.thumb img{transition:transform .35s}
+.thumb::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;background:#0007;color:#fff;font-size:30px;opacity:0;transition:opacity .2s}
+.item:hover img{transform:scale(1.07)}
+.item:hover .thumb::after,.item:focus-visible .thumb::after{opacity:1}
+.fav.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.4)}}
+#mode:hover{transform:rotate(-4deg)}
+#progress{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--accent);transform-origin:left;scale:0 1;z-index:5}
+#top{position:fixed;right:16px;bottom:20px;z-index:3}
+.user{display:flex;gap:8px;align-items:center}
+.user img{width:32px;height:32px;border-radius:50%;border:2px solid var(--accent)}
+header{padding:10px 16px;flex-wrap:nowrap}
+h1{margin:0;white-space:nowrap}
+header #q{flex:1;min-width:0;max-width:520px;margin:0 auto;border-radius:99px}
+#side{position:fixed;top:61px;bottom:0;left:0;z-index:2;width:240px;padding:16px;overflow:auto;background:var(--bg);border-right:1px solid var(--line);transition:translate .25s,visibility .25s}
+#side h3{margin:16px 0 8px;font-size:13px;color:var(--muted)}
+#side .chips{flex-direction:column}
+#side .chips button{border-radius:10px;text-align:left}
+#side .chips [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+#side summary{margin-top:20px;cursor:pointer;font-weight:700}
+#side .swatches{flex-wrap:wrap}
+main{max-width:none;margin:0;transition:margin .25s;padding-inline:24px}
+body:not(.closed) main{margin-left:240px}
+body.closed #side{translate:-100% 0;visibility:hidden}
+@media(max-width:800px){body:not(.closed) main{margin-left:0}#side{box-shadow:12px 0 30px #0008}h1{width:auto;font-size:0}h1::before{font-size:12px;margin:0}header{gap:8px}.user span{display:none}}
+#setbtn{width:100%;margin-top:20px;text-align:left;font-weight:700}
+#setbtn span,#setbtn i{display:inline-block;transition:rotate .4s}
+#setbtn i{float:right;font-style:normal}
+#setbtn[aria-expanded=true] span{rotate:90deg}
+#setbtn[aria-expanded=true] i{rotate:180deg}
+#settings{display:grid;grid-template-rows:0fr;opacity:0;translate:-24px 0;transition:grid-template-rows .4s ease,opacity .3s,translate .4s ease}
+#settings>div{overflow:hidden;min-height:0;padding-inline:4px}
+#settings.open{grid-template-rows:1fr;opacity:1;translate:0 0}
+</style>
+<style>main{max-width:620px;margin:auto!important}form{display:grid;gap:12px}label{display:grid;gap:4px}textarea{font:inherit;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px}li{display:flex;justify-content:space-between;gap:8px;margin:8px 0}ul{padding:0}</style>
+</head>
+<body>
+<main>
+  <h2>Admin PANEL</h2>
+  <button id="auth" class="primary">Masuk dengan Google</button>
+  <p id="msg" role="status"></p>
+  <section id="panel" hidden>
+    <form id="form">
+      <label>Judul <input name="title" required></label>
+      <label>Genre <select name="genre"></select></label>
+      <label>Deskripsi <textarea name="description" rows="3"></textarea></label>
+      <label>File game (satu file .html, maks. 2 MB) <input type="file" name="file" accept=".html"></label>
+      <label>Atau alamat web game <input type="url" name="url" placeholder="https://"></label>
+      <label>Sampul (maks. 300 KB) <input type="file" name="cover" accept="image/*"></label>
+      <button class="primary">Unggah game</button>
+    </form>
+    <h3>Game yang sudah tayang</h3>
+    <ul id="list"></ul>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL = "ISI_PROJECT_URL";
+const SUPABASE_KEY = "ISI_PUBLISHABLE_KEY";
+const GENRES = ["Aksi","Petualangan","RPG","Strategi","Simulasi","Olahraga","Balapan","Puzzle","Arcade","Platformer","Tembak-tembakan","Pertarungan","Horor","Kartu & Papan","Edukasi","Kasual","Musik & Ritme","Multiplayer"];
+const $ = id => document.getElementById(id);
+const say = t => $("msg").textContent = t;
+const form = $("form");
+form.genre.append(...GENRES.map(x => new Option(x, x)));
+if (SUPABASE_URL.startsWith("ISI")) { say("Isi Project URL dan publishable key di file ini dulu."); $("auth").disabled = true; }
+else start();
+
+function start(){
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  let session = null;
+  sb.auth.onAuthStateChange((_, s) => {
+    session = s;
+    $("panel").hidden = !s;
+    $("auth").textContent = s ? "Keluar (" + s.user.email + ")" : "Masuk dengan Google";
+    if (s) setTimeout(list);
+  });
+  $("auth").onclick = () => session ? sb.auth.signOut()
+    : sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:location.href.split("#")[0]}});
+
+  async function list(){
+    const {data, error} = await sb.from("games").select("id,title,genre").order("created_at", {ascending:false});
+    if (error) return say("Gagal memuat: " + error.message);
+    $("list").replaceChildren(...data.map(row => {
+      const li = document.createElement("li"), name = document.createElement("span"), del = document.createElement("button");
+      name.textContent = row.title + " (" + row.genre + ")";
+      del.textContent = "Hapus";
+      del.onclick = async () => {
+        if (del.textContent === "Hapus") return del.textContent = "Tekan lagi";
+        const {data:gone, error} = await sb.from("games").delete().eq("id", row.id).select("id");
+        say(error || !gone.length ? "Gagal menghapus. Pastikan ini akun admin." : "Game dihapus.");
+        list();
+      };
+      li.append(name, del);
+      return li;
+    }));
+  }
+  const asDataUrl = file => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file); });
+
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const game = form.file.files[0], cover = form.cover.files[0], url = form.url.value.trim();
+    if (!game && !url) return say("Pilih file game atau isi alamat webnya.");
+    if (game?.size > 2e6 || cover?.size > 3e5) return say("Ukuran file terlalu besar.");
+    say("Mengunggah…");
+    const {error} = await sb.from("games").insert({
+      title:form.title.value.trim(), genre:form.genre.value, description:form.description.value.trim(),
+      url:game ? "" : url, html:game ? await game.text() : "", cover:cover ? await asDataUrl(cover) : ""
+    });
+    if (error) return say("Gagal: " + error.message);
+    form.reset(); say("Berhasil. Game sudah tampil di web utama."); list();
+  };
+}
+</script>
+</body>
+</html>
